@@ -1,0 +1,104 @@
+# Example runtime policy + catalog overlay.
+#
+# Everything here is merged OVER the shipped defaults, so this file only needs
+# to state what differs. Apply it with:
+#
+#   model-router validate --config ./examples/policy.example.yaml --strict
+#   model-router route --config ./examples/policy.example.yaml --task refactor \
+#     --input-tokens 180000
+#
+# Merge rules (see docs/SPECIFICATION.md §6):
+#   - scalars and nested config objects merge field by field
+#   - `tasks` merges per task key, then per field
+#   - arrays REPLACE the default (so you can remove a shipped entry)
+
+policy:
+  name: code-studio-eu-tenant
+  version: 2026.07.1
+
+  # This deployment is EU-only, so the aggregator route is not permitted.
+  blockedProviders:
+    - openrouter
+
+  # Prefer Azure for data residency; direct Anthropic is the spillover path.
+  # (Soft preference — set `--only-providers` on a request to make it hard.)
+  defaultPriority: balanced
+
+  defaults:
+    # Our prompts skew long, so leave more context headroom than the default 0.9.
+    contextUtilizationLimit: 0.85
+    outputTokenReserve: 2048
+
+  weightProfiles:
+    # This tenant is more cost-sensitive than the shipped default.
+    balanced:
+      quality: 0.25
+      cost: 0.35
+      latency: 0.2
+      capability: 0.1
+      affinity: 0.05
+      health: 0.1
+
+  tasks:
+    code-completion:
+      # Tighter latency budget than the 1200ms default — this is inline UI.
+      # Sized to leave a real failover chain rather than a single survivor:
+      # at ~96 output tokens this admits the economy tier across three providers.
+      maxLatencyMs: 1100
+      maxCostPerRequestUsd: 0.004
+      preferredProviders:
+        - azure-openai
+        - anthropic
+
+    refactor:
+      # Long-horizon agentic work: allow frontier spend, require tool calling.
+      minQuality: 92
+      maxCostPerRequestUsd: 2.5
+      preferredProviders:
+        - anthropic
+
+    code-review:
+      preferredProviders:
+        - anthropic
+      maxCostPerRequestUsd: 1.0
+
+    # A task type the shipped policy knows nothing about.
+    pr-description:
+      priority: cost
+      qualityDimension: instructionFollowing
+      minQuality: 78
+      expectedOutputTokens: 600
+      allowedTiers:
+        - economy
+        - balanced
+
+  resilience:
+    maxAttemptsPerCandidate: 3
+    maxTotalAttempts: 6
+    maxCandidates: 3
+    backoff:
+      baseDelayMs: 400
+      factor: 2
+      maxDelayMs: 15000
+      jitterRatio: 0.3
+    breaker:
+      failureThreshold: 4
+      openDurationMs: 20000
+      scope: provider
+
+# Catalog price corrections. Merged over the default catalog by `id`, so only
+# the fields you state change — this is how ops patches a price without waiting
+# for a library release.
+pricingAsOf: '2026-07-26'
+catalog:
+  - id: azure-openai/gpt-5.1
+    # Negotiated enterprise rate for this tenant.
+    pricing:
+      inputPerMTok: 4.25
+      outputPerMTok: 17.0
+    pricingUnverified: false
+  - id: azure-openai/gpt-5.1-mini
+    pricing:
+      inputPerMTok: 0.42
+      outputPerMTok: 1.7
+    pricingUnverified: false
