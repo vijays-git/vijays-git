@@ -1,0 +1,96 @@
+[
+  {
+    "taskType": "code-completion",
+    "estimatedInputTokens": 1800,
+    "expectedOutputTokens": 96,
+    "count": 250000
+  },
+  {
+    "taskType": "code-completion",
+    "estimatedInputTokens": 6000,
+    "expectedOutputTokens": 120,
+    "count": 40000
+  },
+  {
+    "taskType": "chat",
+    "estimatedInputTokens": 3200,
+    "expectedOutputTokens": 800,
+    "count": 18000
+  },
+  {
+    "taskType": "code-explanation",
+    "estimatedInputTokens": 5400,
+    "expectedOutputTokens": 700,
+    "count": 9000
+  },
+  {
+    "taskType": "code-generation",
+    "estimatedInputTokens": 8200,
+    "expectedOutputTokens": 2000,
+    "requiredCapabilities": ["tools", "streaming"],
+    "count": 6000
+  },
+  {
+    "taskType": "code-edit",
+    "estimatedInputTokens": 12000,
+    "expectedOutputTokens": 1200,
+    "count": 7500
+  },
+  {
+    "taskType": "test-generation",
+    "estimatedInputTokens": 9500,
+    "expectedOutputTokens": 2000,
+    "count": 2200
+  },
+  {
+    "taskType": "bug-fix",
+    "estimatedInputTokens": 15000,
+    "expectedOutputTokens": 2000,
+    "count": 1800
+  },
+  {
+    "taskType": "code-review",
+    "estimatedInputTokens": 45000,
+    "expectedOutputTokens": 2500,
+    "count": 1400
+  },
+  {
+    "taskType": "refactor",
+    "estimatedInputTokens": 180000,
+    "expectedOutputTokens": 8000,
+    "cachedInputTokens": 120000,
+    "requiredCapabilities": ["tools", "streaming"],
+    "count": 260
+  },
+  {
+    "taskType": "agentic-tool-use",
+    "estimatedInputTokens": 220000,
+    "expectedOutputTokens": 8000,
+    "cachedInputTokens": 180000,
+    "count": 140
+  },
+  {
+    "taskType": "commit-message",
+    "estimatedInputTokens": 900,
+    "expectedOutputTokens": 128,
+    "count": 32000
+  },
+  {
+    "taskType": "title-generation",
+    "estimatedInputTokens": 400,
+    "expectedOutputTokens": 24,
+    "count": 21000
+  },
+  {
+    "taskType": "classification",
+    "estimatedInputTokens": 700,
+    "expectedOutputTokens": 32,
+    "count": 55000
+  },
+  {
+    "taskType": "doc-generation",
+    "estimatedInputTokens": 11000,
+    "expectedOutputTokens": 1500,
+    "count": 1100
+  }
+]
